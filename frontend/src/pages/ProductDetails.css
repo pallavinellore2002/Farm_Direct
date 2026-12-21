@@ -1,0 +1,121 @@
+
+.product-details-page {
+    min-height: 100vh;
+    padding: 40px 7%;
+    background: #fafcf9;
+    font-family: Arial, sans-serif;
+    color: #26382b;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 30px;
+    color: #287a3d;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.product-details-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    align-items: start;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+}
+
+.product-details-image img {
+    width: 100%;
+    height: 420px;
+    object-fit: cover;
+    border-radius: 10px;
+}
+
+.detail-category {
+    color: #287a3d;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.product-details-info h1 {
+    font-size: 34px;
+    margin-bottom: 18px;
+}
+
+.detail-description {
+    color: #666;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.detail-farmer,
+.detail-stock {
+    margin-bottom: 15px;
+}
+
+.detail-price {
+    color: #287a3d;
+    margin-bottom: 12px;
+}
+
+.quantity-section {
+    margin-top: 25px;
+}
+
+.quantity-section label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.quantity-section input {
+    width: 120px;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.total-price {
+    margin-top: 25px;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.add-cart-btn {
+    width: 100%;
+    margin-top: 25px;
+    padding: 15px;
+    background: #287a3d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.add-cart-btn:hover {
+    background: #1e5e2e;
+}
+
+.product-not-found {
+    padding: 60px;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .product-details-container {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    .product-details-image img {
+        height: 280px;
+    }
+
+    .product-details-info h1 {
+        font-size: 28px;
+    }
+}

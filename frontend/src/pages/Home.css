@@ -1,0 +1,171 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.home-page {
+    font-family: Arial, sans-serif;
+    color: #26382b;
+}
+
+/* Navigation */
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 7%;
+    background-color: white;
+}
+
+.logo {
+    color: #287a3d;
+    font-size: 28px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #26382b;
+    font-weight: 600;
+}
+
+.register-btn {
+    background-color: #287a3d;
+    color: white !important;
+    padding: 10px 18px;
+    border-radius: 6px;
+}
+
+/* Hero */
+.hero {
+    min-height: 480px;
+    display: flex;
+    align-items: center;
+    padding: 60px 8%;
+    background: #eaf5e8;
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+.hero h1 span {
+    color: #287a3d;
+}
+
+.hero p {
+    font-size: 17px;
+    line-height: 1.8;
+    margin-bottom: 30px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.primary-btn,
+.secondary-btn {
+    text-decoration: none;
+    padding: 13px 22px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+
+.primary-btn {
+    background-color: #287a3d;
+    color: white;
+}
+
+.secondary-btn {
+    border: 2px solid #287a3d;
+    color: #287a3d;
+}
+
+/* Categories */
+.categories {
+    padding: 65px 8%;
+    text-align: center;
+}
+
+.categories h2,
+.about h2 {
+    font-size: 30px;
+    margin-bottom: 35px;
+}
+
+.category-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+.category-card {
+    background: #f5f8f3;
+    padding: 35px 15px;
+    border-radius: 10px;
+}
+
+.category-card span {
+    font-size: 42px;
+}
+
+.category-card h3 {
+    margin-top: 15px;
+}
+
+/* About */
+.about {
+    padding: 65px 10%;
+    background: #f5f8f3;
+    text-align: center;
+}
+
+.about p {
+    max-width: 800px;
+    margin: auto;
+    line-height: 1.8;
+}
+
+/* Footer */
+.footer {
+    background: #203d29;
+    color: white;
+    text-align: center;
+    padding: 25px;
+}
+
+/* Responsive layout */
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .nav-links {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .hero h1 {
+        font-size: 34px;
+    }
+
+    .category-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}

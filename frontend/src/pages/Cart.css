@@ -1,0 +1,156 @@
+
+.cart-page {
+    min-height: 100vh;
+    padding: 40px 7%;
+    background: #fafcf9;
+    font-family: Arial, sans-serif;
+    color: #26382b;
+}
+
+.cart-page h1 {
+    color: #287a3d;
+    margin-bottom: 24px;
+    text-align: center;
+}
+
+.cart-count {
+    color: #777;
+    margin-top: 0;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.empty-cart {
+    text-align: center;
+    background: white;
+    padding: 60px 20px;
+    border-radius: 10px;
+}
+
+.empty-cart p {
+    margin: 15px 0 25px;
+    color: #666;
+}
+
+.cart-items {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.cart-item {
+    display: flex;
+    gap: 25px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.cart-item img {
+    width: 180px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.cart-item-info {
+    flex: 1;
+}
+
+.cart-item-info h3 {
+    margin-bottom: 12px;
+}
+
+.cart-item-info p {
+    margin-bottom: 8px;
+    color: #666;
+}
+
+.cart-quantity {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 12px 0;
+}
+
+.cart-quantity button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 5px;
+    background: #287a3d;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.cart-quantity button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.item-total {
+    font-weight: bold;
+    color: #287a3d !important;
+}
+
+.remove-btn {
+    border: none;
+    background: #c0392b;
+    color: white;
+    padding: 9px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.cart-summary {
+    margin-top: 30px;
+    margin-left: auto;
+    max-width: 400px;
+    padding: 25px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.cart-summary h2 {
+    margin-bottom: 20px;
+}
+
+.cart-summary p,
+.cart-summary h3 {
+    margin-bottom: 15px;
+}
+
+.checkout-btn,
+.continue-shopping {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 13px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 6px;
+    background: #287a3d;
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.continue-shopping {
+    background: #eaf5e8;
+    color: #287a3d;
+}
+
+@media (max-width: 600px) {
+    .cart-item {
+        flex-direction: column;
+    }
+
+    .cart-item img {
+        width: 100%;
+        height: 220px;
+    }
+}

@@ -1,10 +1,15 @@
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 
 from app.database import engine
 from app.api.auth import router as auth_router
+from app.api.catalog import router as catalog_router
+from app.api.farmer import router as farmer_router
+from app.api.orders import router as orders_router
+from app.core.config import settings
 
 
 app = FastAPI(
@@ -32,6 +37,12 @@ app.include_router(
     auth_router,
     prefix="/api/v1"
 )
+app.include_router(catalog_router, prefix="/api/v1")
+app.include_router(farmer_router, prefix="/api/v1")
+app.include_router(orders_router, prefix="/api/v1")
+
+settings.upload_dir.mkdir(parents=True, exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=settings.upload_dir), name="uploads")
 
 
 # Root endpoint

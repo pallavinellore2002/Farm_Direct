@@ -1,7 +1,9 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+import re
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
 class UserCreate(BaseModel):
@@ -24,6 +26,14 @@ class UserCreate(BaseModel):
     )
 
     role: Literal["CUSTOMER", "FARMER"]
+
+    @field_validator("phone_number")
+    @classmethod
+    def validate_phone_number(cls, value: str) -> str:
+        phone = value.strip()
+        if not re.fullmatch(r"\+?[0-9][0-9\-\s]{8,18}", phone):
+            raise ValueError("Enter a valid phone number")
+        return phone
 
 
 class UserResponse(BaseModel):

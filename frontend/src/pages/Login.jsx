@@ -1,26 +1,26 @@
 
 import { useState } from "react";
-import { loginUser } from "../services/authService";
+import { useNavigate, Link } from "react-router-dom";
+import {
+    loginUser,
+    getCurrentUser,
+} from "../services/authService";
 
 function Login() {
+    const navigate = useNavigate();
 
-    // Store email and password
+    // Store the login form values.
     const [formData, setFormData] = useState({
         email: "",
         password: "",
     });
 
-    // Store loading and error messages
+    // Store loading and error messages.
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
-    const [message, setMessage] = useState("");
 
-    // Store the access token after successful login
-    const [accessToken, setAccessToken] = useState("");
-
-    // Handle input changes
+    // Handle changes in the input fields.
     function handleChange(event) {
-
         const { name, value } = event.target;
 
         setFormData((previousData) => ({
@@ -29,53 +29,49 @@ function Login() {
         }));
     }
 
-    // Handle login form submission
+    // Handle login form submission.
     async function handleSubmit(event) {
-
         event.preventDefault();
 
         setError("");
-        setMessage("");
-        setAccessToken("");
 
         try {
-
             setLoading(true);
 
-            // Send login details to FastAPI
-            const response = await loginUser(formData);
+            // Step 1: Send email and password to FastAPI.
+            const loginResponse = await loginUser(formData);
 
-            // Save the JWT access token
-            localStorage.setItem(
-                "access_token",
-                response.access_token
-            );
+            // Step 2: Get the JWT access token.
+            const accessToken = loginResponse.access_token;
 
-            setAccessToken(response.access_token);
+            // Step 3: Save the token for authenticated API requests.
+            localStorage.setItem("access_token", accessToken);
 
-            setMessage("Login successful!");
+            // Step 4: Ask the backend for the logged-in user's details.
+            const currentUser = await getCurrentUser(accessToken);
 
-            // Clear password from the form
-            setFormData({
-                email: "",
-                password: "",
-            });
+            // Step 5: Redirect according to the role returned by the backend.
+            if (currentUser.role === "FARMER") {
+                navigate("/farmer/dashboard", { replace: true });
+            } else if (currentUser.role === "CUSTOMER") {
+                navigate("/customer/dashboard", { replace: true });
+            } else {
+                throw new Error("Your account has an unsupported user role.");
+            }
 
         } catch (err) {
+            // Remove the token if login or user-detail retrieval fails.
+            localStorage.removeItem("access_token");
 
-            setError(err.message);
-
+            setError(err.message || "Unable to login. Please try again.");
         } finally {
-
             setLoading(false);
         }
     }
 
     return (
         <div style={styles.container}>
-
             <div style={styles.card}>
-
                 <h1 style={styles.heading}>FarmDirect</h1>
 
                 <h2 style={styles.title}>Welcome Back!</h2>
@@ -85,7 +81,6 @@ function Login() {
                 </p>
 
                 <form onSubmit={handleSubmit}>
-
                     <label style={styles.label}>
                         Email Address
                     </label>
@@ -125,14 +120,7 @@ function Login() {
                     >
                         {loading ? "Logging in..." : "Login"}
                     </button>
-
                 </form>
-
-                {message && (
-                    <p style={styles.success}>
-                        {message}
-                    </p>
-                )}
 
                 {error && (
                     <p style={styles.error}>
@@ -140,22 +128,20 @@ function Login() {
                     </p>
                 )}
 
-                {accessToken && (
-                    <p style={styles.tokenMessage}>
-                        Authentication token received and saved.
-                    </p>
-                )}
-
+                <p style={styles.footer}>
+                    Don't have an account?{" "}
+                    <Link to="/register" style={styles.link}>
+                        Register here
+                    </Link>
+                </p>
             </div>
-
         </div>
     );
 }
 
 
-// Login page styling
+// Login page styling.
 const styles = {
-
     container: {
         minHeight: "100vh",
         display: "flex",
@@ -222,14 +208,6 @@ const styles = {
         cursor: "pointer",
     },
 
-    success: {
-        color: "#218838",
-        backgroundColor: "#e8f5e9",
-        padding: "12px",
-        borderRadius: "6px",
-        marginTop: "15px",
-    },
-
     error: {
         color: "#dc3545",
         backgroundColor: "#fce8e8",
@@ -238,10 +216,17 @@ const styles = {
         marginTop: "15px",
     },
 
-    tokenMessage: {
-        color: "#287a36",
-        fontSize: "13px",
+    footer: {
         textAlign: "center",
+        fontSize: "13px",
+        color: "#777777",
+        marginTop: "20px",
+    },
+
+    link: {
+        color: "#287a36",
+        fontWeight: "bold",
+        textDecoration: "none",
     },
 };
 

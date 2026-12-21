@@ -1,0 +1,91 @@
+
+.confirmation-page {
+    min-height: 100vh;
+    padding: 40px 7%;
+    background: #fafcf9;
+    font-family: Arial, sans-serif;
+    color: #26382b;
+}
+
+.confirmation-card {
+    max-width: 700px;
+    margin: auto;
+    padding: 35px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.07);
+}
+
+.success-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #e3f5e5;
+    color: #287a3d;
+    font-size: 38px;
+}
+
+.confirmation-card > h1,
+.confirmation-card > p {
+    text-align: center;
+}
+
+.confirmation-card h1 {
+    color: #287a3d;
+    margin-bottom: 12px;
+}
+
+.confirmation-card > p {
+    margin-bottom: 8px;
+}
+
+.confirmation-card h2 {
+    margin-top: 30px;
+    margin-bottom: 15px;
+}
+
+.confirmation-farmer {
+    padding: 15px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.confirmation-farmer h3 {
+    color: #287a3d;
+    margin-bottom: 10px;
+}
+
+.confirmation-farmer p {
+    margin-bottom: 8px;
+}
+
+.confirmation-total {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #ddd;
+}
+
+.confirmation-total h3 {
+    color: #287a3d;
+    margin-top: 12px;
+}
+
+.home-button {
+    display: block;
+    margin-top: 25px;
+    padding: 14px;
+    text-align: center;
+    background: #287a3d;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+@media (max-width: 600px) {
+    .confirmation-card {
+        padding: 20px;
+    }
+}

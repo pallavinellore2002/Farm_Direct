@@ -20,6 +20,11 @@ class Settings(BaseSettings):
     app_name: str = "FarmDirect API"
     app_version: str = "1.0.0"
     debug: bool = False
+    # Local-development switch. Keep this False in production and re-enable it
+    # before exposing the application publicly.
+    require_email_verification: bool = False
+    upload_dir: Path = BACKEND_DIR / "uploads"
+    max_upload_size_bytes: int = 5 * 1024 * 1024
 
     # --------------------------------
     # Database settings

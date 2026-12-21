@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.models.user import User
 from app.models.email_verification_token import EmailVerificationToken
+from app.models.farmer_profile import FarmerProfile
 
 from app.schemas.user import UserCreate
 
@@ -15,6 +16,7 @@ from app.core.security import (
     verify_password,
     create_access_token,
 )
+from app.core.config import settings
 
 from app.utils.email_verification import (
     generate_verification_token,
@@ -30,10 +32,7 @@ def get_current_utc_time() -> datetime:
 
 
 # Register a new customer or farmer
-def register_user(
-    db: Session,
-    user_data: UserCreate
-) -> tuple[User, str]:
+def register_user(db: Session, user_data: UserCreate) -> tuple[User, str | None]:
 
     normalized_email = str(user_data.email).strip().lower()
 
@@ -68,24 +67,32 @@ def register_user(
         db.add(new_user)
         db.flush()
 
-        # Generate the original verification token
-        verification_token = generate_verification_token()
+        # A farmer needs an ownership profile before creating products.  The
+        # existing schema requires a name and location, so registration uses a
+        # neutral placeholder that can be updated during farmer onboarding.
+        if new_user.role == "FARMER":
+            db.add(FarmerProfile(
+                user_id=new_user.id,
+                farm_name=f"{new_user.name}'s Farm",
+                location="Not specified",
+            ))
 
-        # Store only the token hash in MySQL
-        verification_record = EmailVerificationToken(
-            user_id=new_user.id,
-            token_hash=hash_verification_token(verification_token),
-            expires_at=get_verification_token_expiry(),
-        )
-
-        db.add(verification_record)
+        # Legacy verification data is created only when explicitly enabled.
+        # Development registrations neither create tokens nor send email.
+        verification_token = None
+        if settings.require_email_verification:
+            verification_token = generate_verification_token()
+            db.add(EmailVerificationToken(
+                user_id=new_user.id,
+                token_hash=hash_verification_token(verification_token),
+                expires_at=get_verification_token_expiry(),
+            ))
 
         # Save user and verification token together
         db.commit()
 
         db.refresh(new_user)
 
-        # Return the user and original token for email delivery
         return new_user, verification_token
 
     except IntegrityError as error:
@@ -180,8 +187,10 @@ def authenticate_user(
     if not verify_password(password, user.password_hash):
         raise ValueError("Invalid email or password")
 
-    # Require email verification before login
-    if user.email_verified_at is None:
+    # Verification is intentionally opt-in for local development.  The legacy
+    # verification endpoints/tables remain intact so this can be restored via
+    # REQUIRE_EMAIL_VERIFICATION=true without a schema rollback.
+    if settings.require_email_verification and user.email_verified_at is None:
         raise ValueError("Please verify your email before logging in")
 
     # Generate the JWT access token

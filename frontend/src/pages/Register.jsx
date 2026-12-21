@@ -1,26 +1,26 @@
 
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/authService";
 
 function Register() {
-
-    // Store the registration form values
+    const navigate = useNavigate();
+    // Store all registration form values.
     const [formData, setFormData] = useState({
         name: "",
         email: "",
         phone_number: "",
         password: "",
-        role: "CUSTOMER",
+        role: "",
     });
 
-    // Store loading, success and error messages
+    // Store loading, success and error messages.
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
-    // Handle changes in input fields
+    // Update the relevant form field whenever the user types or selects.
     function handleChange(event) {
-
         const { name, value } = event.target;
 
         setFormData((previousData) => ({
@@ -29,22 +29,22 @@ function Register() {
         }));
     }
 
-    // Handle form submission
+    // Submit registration details to the backend.
     async function handleSubmit(event) {
-
         event.preventDefault();
 
         setMessage("");
         setError("");
 
-        // Basic frontend validation
         if (formData.name.trim().length < 2) {
             setError("Name must contain at least 2 characters.");
             return;
         }
 
-        if (formData.phone_number.length < 10 ||
-            formData.phone_number.length > 20) {
+        if (
+            formData.phone_number.trim().length < 10 ||
+            formData.phone_number.trim().length > 20
+        ) {
             setError("Enter a valid phone number.");
             return;
         }
@@ -53,51 +53,55 @@ function Register() {
             setError("Password must contain at least 8 characters.");
             return;
         }
+        if (!formData.role) {
+            setError("Please choose whether you are a Farmer or Customer.");
+            return;
+        }
 
         try {
-
             setLoading(true);
 
-            // Send registration details to FastAPI
-            const response = await registerUser(formData);
+            // Send the selected role along with the other registration details.
+            const response = await registerUser({
+                ...formData,
+                name: formData.name.trim(),
+                email: formData.email.trim(),
+                phone_number: formData.phone_number.trim(),
+            });
 
-            setMessage(response.message);
+            setMessage(
+                response.message ||
+                "Registration successful. Redirecting to login…"
+            );
 
-            // Clear the form after successful registration
+            // Reset the form after successful registration.
             setFormData({
                 name: "",
                 email: "",
                 phone_number: "",
                 password: "",
-                role: "CUSTOMER",
+                role: "",
             });
-
+            window.setTimeout(() => navigate("/login", { replace: true }), 1200);
         } catch (err) {
-
-            // Display the error returned by FastAPI
             setError(err.message);
-
         } finally {
-
             setLoading(false);
         }
     }
 
     return (
         <div style={styles.container}>
-
             <div style={styles.card}>
-
                 <h1 style={styles.heading}>FarmDirect</h1>
 
                 <h2 style={styles.title}>Create Your Account</h2>
 
                 <p style={styles.subtitle}>
-                    Join FarmDirect and connect with local farmers.
+                    Join FarmDirect and connect with your local farming community.
                 </p>
 
                 <form onSubmit={handleSubmit}>
-
                     <label style={styles.label}>Full Name</label>
 
                     <input
@@ -153,6 +157,20 @@ function Register() {
                         style={styles.input}
                     />
 
+                    <label style={styles.label}>Register As</label>
+
+                    <select
+                        name="role"
+                        value={formData.role}
+                        onChange={handleChange}
+                        required
+                        style={styles.input}
+                    >
+                        <option value="">Select your role</option>
+                        <option value="FARMER">Farmer</option>
+                        <option value="CUSTOMER">Customer / Consumer</option>
+                    </select>
+
                     <button
                         type="submit"
                         disabled={loading}
@@ -163,7 +181,6 @@ function Register() {
                     >
                         {loading ? "Creating Account..." : "Register"}
                     </button>
-
                 </form>
 
                 {message && (
@@ -175,20 +192,18 @@ function Register() {
                 )}
 
                 <p style={styles.footer}>
-                    Already have an account? Login functionality
-                    will be available in the next step.
+                    Already have an account?{" "}
+                    <Link to="/login" style={styles.link}>
+                        Login here
+                    </Link>
                 </p>
-
             </div>
-
         </div>
     );
 }
 
-
-// Page styling
+// Page styling.
 const styles = {
-
     container: {
         minHeight: "100vh",
         display: "flex",
@@ -240,6 +255,7 @@ const styles = {
         borderRadius: "6px",
         boxSizing: "border-box",
         fontSize: "14px",
+        backgroundColor: "#ffffff",
     },
 
     button: {
@@ -276,6 +292,12 @@ const styles = {
         fontSize: "13px",
         color: "#777777",
         marginTop: "20px",
+    },
+
+    link: {
+        color: "#287a36",
+        fontWeight: "bold",
+        textDecoration: "none",
     },
 };
 
