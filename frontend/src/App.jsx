@@ -1,11 +1,16 @@
 
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+
+import "./components/DesignSystem.css";
+import "./components/Components.css";
 
 import { CartProvider } from "./context/CartContext";
+import { ThemeProvider } from "./context/ThemeContext";
 
 import Register from "./pages/Register";
 import Login from "./pages/Login";
 import VerifyEmail from "./pages/VerifyEmail";
+import Landing from "./pages/Landing";
 import Products from "./pages/Products";
 import ProductDetails from "./pages/ProductDetails";
 import Cart from "./pages/Cart";
@@ -17,7 +22,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 function App() {
 
     return (
-        <CartProvider>
+        <ThemeProvider>
+            <CartProvider>
 
             <BrowserRouter>
 
@@ -25,7 +31,7 @@ function App() {
 
                     <Route
                         path="/"
-                        element={<Navigate to="/register" replace />}
+                        element={<Landing />}
                     />
 
                     <Route
@@ -68,12 +74,17 @@ function App() {
                     <Route path="/customer/dashboard" element={<ProtectedRoute role="CUSTOMER"><Products /></ProtectedRoute>} />
                     <Route path="/customer/orders" element={<ProtectedRoute role="CUSTOMER"><CustomerOrders /></ProtectedRoute>} />
                     <Route path="/farmer/dashboard" element={<ProtectedRoute role="FARMER"><FarmerDashboard /></ProtectedRoute>} />
+                    <Route path="/farmer/products" element={<ProtectedRoute role="FARMER"><FarmerDashboard /></ProtectedRoute>} />
+                    <Route path="/farmer/add-product" element={<ProtectedRoute role="FARMER"><FarmerDashboard /></ProtectedRoute>} />
+                    <Route path="/farmer/orders" element={<ProtectedRoute role="FARMER"><FarmerDashboard /></ProtectedRoute>} />
+                    <Route path="/farmer/profile" element={<ProtectedRoute role="FARMER"><FarmerDashboard /></ProtectedRoute>} />
 
                 </Routes>
 
             </BrowserRouter>
 
         </CartProvider>
+        </ThemeProvider>
     );
 }
 

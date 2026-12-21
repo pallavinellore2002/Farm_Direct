@@ -99,3 +99,8 @@ export async function resendVerification(email) {
 
     return handleResponse(response);
 }
+
+// 6. Log out the current user by clearing the stored authentication token.
+export function logout() {
+    localStorage.removeItem("access_token");
+}

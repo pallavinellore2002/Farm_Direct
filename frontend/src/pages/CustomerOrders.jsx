@@ -1,12 +1,65 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../services/api";
+import CustomerNavbar from "../components/CustomerNavbar";
+import OrderCard from "../components/OrderCard";
+import Footer from "../components/Footer";
+import "./CustomerOrders.css";
 
 function CustomerOrders() {
-    const [orders, setOrders] = useState([]); const [error, setError] = useState("");
-    const load = () => api("/customer/orders").then(setOrders).catch((err) => setError(err.message));
-    useEffect(() => { load(); }, []);
-    const cancel = async (order, item) => { try { await api(`/customer/orders/${order.id}/items/${item.id}/cancel`, { method: "POST" }); load(); } catch (err) { setError(err.message); } };
-    return <main className="products-page"><div className="cart-navigation"><Link to="/customer/dashboard">Browse products</Link></div><header className="products-header"><h1>My orders</h1><p>Track orders awaiting your farmer’s review.</p></header>{error && <p className="no-products">{error}</p>}<section className="cart-items">{orders.length ? orders.map((order) => <article className="cart-item" key={order.id}><div className="cart-item-info"><h3>Order #{order.id}</h3><p>Status: {order.status.replaceAll("_", " ")}</p>{order.items.map((item) => <p key={item.id}>{item.product_name} — {item.quantity_kg} kg · ₹{item.quoted_unit_price} · {item.status} {item.status === "PENDING" && <button className="remove-btn" onClick={() => cancel(order, item)}>Cancel item</button>}</p>)}</div></article>) : <p className="no-products">No orders yet.</p>}</section></main>;
+    const [orders, setOrders] = useState([]);
+    const [error, setError] = useState("");
+    const [user, setUser] = useState(null);
+
+    const load = () =>
+        api("/customer/orders")
+            .then(setOrders)
+            .catch((err) => setError(err.message));
+
+    useEffect(() => {
+        load();
+        api("/auth/me").then(setUser).catch(() => setUser(null));
+    }, []);
+
+    return (
+        <div className="orders-page">
+            <CustomerNavbar user={user} />
+
+            <div className="orders-page-inner">
+                <header className="orders-header">
+                    <h1>My Orders</h1>
+                    <p>Track your orders and their delivery status.</p>
+                </header>
+
+                {error && <p className="orders-error">{error}</p>}
+
+                {orders.length === 0 ? (
+                    <div className="empty-orders">
+                        <h2>No orders yet.</h2>
+                        <p>
+                            Start shopping to see your orders here.
+                        </p>
+                        <Link to="/customer/dashboard" className="home-button">
+                            Explore Products
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="orders-list">
+                        {orders.map((order) => (
+                            <OrderCard
+                                key={order.id}
+                                order={order}
+                                onAccept={() => {}}
+                                onReject={() => {}}
+                            />
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            <Footer />
+        </div>
+    );
 }
+
 export default CustomerOrders;

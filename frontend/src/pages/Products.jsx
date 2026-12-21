@@ -1,21 +1,28 @@
-
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import { api, imageUrl } from "../services/api";
-
+import { api } from "../services/api";
+import CustomerNavbar from "../components/CustomerNavbar";
+import ProductCard from "../components/ProductCard";
+import ProductSearch from "../components/ProductSearch";
+import CategoryFilter from "../components/CategoryFilter";
+import ToastNotification from "../components/ToastNotification";
+import Footer from "../components/Footer";
 import "./Products.css";
 
 function Products() {
-
     const [products, setProducts] = useState([]);
     const [categories, setCategories] = useState([]);
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(true);
-
-    const [searchTerm, setSearchTerm] = useState("");
-
+    const [searchTerm, setSearchTerm] = useState(
+        new URLSearchParams(window.location.search).get("search") || ""
+    );
     const [selectedCategory, setSelectedCategory] = useState("");
+    const [user, setUser] = useState(null);
+    const [toast, setToast] = useState(null);
+    const navigate = useNavigate();
+    const { addToCart } = useCart();
 
     useEffect(() => {
         const params = new URLSearchParams();
@@ -27,118 +34,93 @@ function Products() {
             .finally(() => setLoading(false));
     }, [searchTerm, selectedCategory]);
 
-    useEffect(() => { api("/customer/categories").then(setCategories).catch(() => {}); }, []);
+    useEffect(() => {
+        api("/customer/categories").then(setCategories).catch(() => {});
+    }, []);
 
-    const { addToCart, cartCount } = useCart();
+    useEffect(() => {
+        api("/auth/me")
+            .then((me) => setUser(me))
+            .catch(() => setUser(null));
+    }, []);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer =
+            toast.type === "success"
+                ? setTimeout(() => setToast(null), 3000)
+                : setTimeout(() => setToast(null), 4000);
+        return () => clearTimeout(timer);
+    }, [toast]);
+
+    const handleSearch = () => {
+        const search = searchTerm.trim();
+        navigate(
+            search
+                ? `/customer/dashboard?search=${encodeURIComponent(search)}`
+                : "/customer/dashboard"
+        );
+    };
+
     const addProduct = (product) => {
-        if (!addToCart(product, 1)) setError("This quantity is no longer available.");
+        const success = addToCart(product, 1);
+        if (success) {
+            setToast({
+                type: "success",
+                message: `${product.product_name} added to cart successfully!`,
+            });
+        } else {
+            setToast({
+                type: "error",
+                message: `Could not add ${product.product_name} — stock unavailable or quantity limit reached.`,
+            });
+        }
     };
 
     return (
         <div className="products-page">
+            <CustomerNavbar user={user} />
+            <ToastNotification toast={toast} />
 
-            {/* Cart Navigation */}
-            <div className="cart-navigation">
-                <Link to="/cart">
-                    View Cart ({cartCount} kg)
-                </Link>
-                <Link to="/customer/orders">My Orders</Link>
-            </div>
-
-            {/* Page Header */}
             <header className="products-header">
-
                 <h1>Explore Fresh Products</h1>
-
                 <p>
-                    Discover fresh agricultural products directly
-                    from local farmers.
+                    Discover fresh agricultural products directly from local farmers.
                 </p>
-
             </header>
 
-            {/* Search and Category Filter */}
             <div className="products-controls">
-
-                <input
-                    type="text"
-                    placeholder="Search for products..."
+                <ProductSearch
                     value={searchTerm}
-                    onChange={(event) =>
-                        setSearchTerm(event.target.value)
-                    }
+                    onChange={setSearchTerm}
+                    onSearch={handleSearch}
                 />
-
-                <select
+                <CategoryFilter
+                    categories={categories}
                     value={selectedCategory}
-                    onChange={(event) =>
-                        setSelectedCategory(event.target.value)
-                    }
-                >
-                    <option value="">All Categories</option>
-                    {categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>)}
-                </select>
-
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                />
             </div>
 
-            {/* Products Grid */}
             <div className="products-grid">
-
-                {loading ? <p className="no-products">Loading fresh produce…</p> : error ? <p className="no-products">{error}</p> : products.length > 0 ? (
-
+                {loading ? (
+                    <p className="no-products">Loading fresh produce…</p>
+                ) : error ? (
+                    <p className="no-products">{error}</p>
+                ) : products.length > 0 ? (
                     products.map((product) => (
-
-                        <div
-                            className="product-card"
+                        <ProductCard
                             key={product.id}
-                        >
-
-                            <img
-                                src={imageUrl(product.image_url)}
-                                alt={product.product_name}
-                            />
-
-                            <div className="product-info">
-
-                                <p>{product.category}</p>
-                                <h3>{product.product_name}</h3>
-
-                                <p className="farmer-name">
-                                    Farmer: {product.farmer_name}
-                                </p>
-
-                                <p className="product-price">
-                                    ₹{product.price_per_kg} / kg
-                                </p>
-
-                                <p className="product-quantity">
-                                    Available: {product.available_quantity_kg} kg
-                                </p>
-
-                                <Link
-                                    to={`/products/${product.id}`}
-                                    className="view-details-btn"
-                                >
-                                    View Details
-                                </Link>
-                                <button className="view-details-btn" onClick={() => addProduct(product)}>Add to Cart</button>
-
-                            </div>
-
-                        </div>
-
+                            product={product}
+                            onAddToCart={addProduct}
+                        />
                     ))
-
                 ) : (
-
-                    <p className="no-products">
-                        No products found.
-                    </p>
-
+                    <p className="no-products">No products found.</p>
                 )}
-
             </div>
 
+            <Footer />
         </div>
     );
 }
