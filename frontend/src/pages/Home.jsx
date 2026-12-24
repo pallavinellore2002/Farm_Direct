@@ -1,4 +1,5 @@
 
+import Footer from "../components/Footer";
 import "./Home.css";
 
 function Home() {
@@ -86,9 +87,7 @@ function Home() {
             </section>
 
             {/* Footer */}
-            <footer className="footer">
-                <p>© 2026 FarmDirect. Supporting Local Farmers.</p>
-            </footer>
+            <Footer />
 
         </div>
     );

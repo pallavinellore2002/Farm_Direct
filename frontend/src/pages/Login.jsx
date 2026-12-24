@@ -99,8 +99,7 @@ function Login() {
                 )}
 
                 <p className="auth-footer">
-                    Don't have an account?{" "}
-                    <Link to="/register" className="auth-link">Register here</Link>
+                    New to FarmDirect? <Link to="/register?role=CUSTOMER" className="auth-link">Register as a Customer</Link>
                 </p>
             </div>
         </div>

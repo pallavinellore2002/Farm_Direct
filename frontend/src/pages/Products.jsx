@@ -7,7 +7,7 @@ import ProductCard from "../components/ProductCard";
 import ProductSearch from "../components/ProductSearch";
 import CategoryFilter from "../components/CategoryFilter";
 import ToastNotification from "../components/ToastNotification";
-import Footer from "../components/Footer";
+import CustomerFooter from "../components/CustomerFooter";
 import "./Products.css";
 
 function Products() {
@@ -120,7 +120,7 @@ function Products() {
                 )}
             </div>
 
-            <Footer />
+            <CustomerFooter />
         </div>
     );
 }

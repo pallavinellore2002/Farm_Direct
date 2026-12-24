@@ -5,7 +5,7 @@ import { api } from "../services/api";
 import CustomerNavbar from "../components/CustomerNavbar";
 import QuantitySelector from "../components/QuantitySelector";
 import ToastNotification from "../components/ToastNotification";
-import Footer from "../components/Footer";
+import CustomerFooter from "../components/CustomerFooter";
 import "./ProductDetails.css";
 
 function ProductDetails() {
@@ -43,7 +43,7 @@ function ProductDetails() {
                     <h2>{error}</h2>
                     <Link to="/customer/dashboard">Back to Products</Link>
                 </div>
-                <Footer />
+                <CustomerFooter />
             </div>
         );
     }
@@ -52,7 +52,7 @@ function ProductDetails() {
             <div className="product-details-page">
                 <CustomerNavbar user={user} />
                 <div className="product-not-found">Loading product…</div>
-                <Footer />
+                <CustomerFooter />
             </div>
         );
     }
@@ -123,7 +123,7 @@ function ProductDetails() {
                 </div>
             </div>
 
-            <Footer />
+            <CustomerFooter />
         </div>
     );
 }

@@ -7,6 +7,7 @@ from sqlalchemy import text
 from app.database import engine
 from app.api.auth import router as auth_router
 from app.api.catalog import router as catalog_router
+from app.api.contact import router as contact_router
 from app.api.farmer import router as farmer_router
 from app.api.orders import router as orders_router
 from app.core.config import settings
@@ -38,6 +39,7 @@ app.include_router(
     prefix="/api/v1"
 )
 app.include_router(catalog_router, prefix="/api/v1")
+app.include_router(contact_router, prefix="/api/v1")
 app.include_router(farmer_router, prefix="/api/v1")
 app.include_router(orders_router, prefix="/api/v1")
 

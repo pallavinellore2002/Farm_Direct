@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { api, imageUrl } from "../services/api";
 import FarmerSidebar from "../components/FarmerSidebar";
-import Footer from "../components/Footer";
+import FarmerFooter from "../components/FarmerFooter";
 
 const blank = {
     product_name: "",
@@ -117,6 +117,13 @@ function FarmerDashboard() {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
+    const cancelEdit = () => {
+        setEditing(null);
+        setForm(blank);
+        setError("");
+        setMessage("");
+    };
+
     const stock = async (product, delta) => {
         try {
             await api(`/farmer/products/${product.id}/stock`, {
@@ -184,7 +191,7 @@ function FarmerDashboard() {
                 <main className="farmer-dashboard-main">
 
                 {location.pathname === "/farmer/dashboard" && (
-                    <>
+                    <div className="dashboard-content-container">
                         <section className="dashboard-welcome">
                             <h1>Welcome back, {user ? user.name : "Farmer"}</h1>
                             <p>
@@ -287,7 +294,8 @@ function FarmerDashboard() {
                                 </button>
                             </div>
                             {orders.length > 0 ? (
-                                <table className="recent-orders-table">
+                                <div className="table-responsive">
+                                    <table className="recent-orders-table">
                                     <thead>
                                         <tr>
                                             <th>Order ID</th>
@@ -356,6 +364,7 @@ function FarmerDashboard() {
                                         })}
                                     </tbody>
                                 </table>
+                                </div>
                             ) : (
                                 <p className="empty-state">
                                     No recent orders.
@@ -413,7 +422,7 @@ function FarmerDashboard() {
                                 </p>
                             )}
                         </section>
-                    </>
+                    </div>
                 )}
 
                 {location.pathname === "/farmer/add-product" && (
@@ -672,7 +681,154 @@ function FarmerDashboard() {
                     </>
                 )}
 
-                <Footer />
+                {editing !== null && (
+                    <div className="edit-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="edit-product-title">
+                        <div className="edit-modal">
+                            <div className="edit-modal-header">
+                                <h2 id="edit-product-title">Edit Product</h2>
+                                <button
+                                    type="button"
+                                    className="edit-modal-close"
+                                    onClick={cancelEdit}
+                                    aria-label="Close edit modal"
+                                >
+                                    &times;
+                                </button>
+                            </div>
+
+                            <form
+                                className="edit-modal-form"
+                                onSubmit={(event) => {
+                                    event.preventDefault();
+                                    submit(event);
+                                }}
+                            >
+                                {error && <p className="edit-modal-error">{error}</p>}
+
+                                <div className="edit-modal-image-row">
+                                    {form.image ? (
+                                        <img
+                                            className="edit-modal-preview"
+                                            src={URL.createObjectURL(form.image)}
+                                            alt="New product preview"
+                                        />
+                                    ) : (
+                                        <img
+                                            className="edit-modal-preview"
+                                            src={imageUrl(form.image_url)}
+                                            alt={form.product_name || "Product"}
+                                        />
+                                    )}
+                                    <label className="file-label edit-modal-file">
+                                        Replace image
+                                        <input
+                                            name="image"
+                                            type="file"
+                                            accept="image/jpeg,image/png,image/gif,image/webp"
+                                            onChange={updateForm}
+                                        />
+                                    </label>
+                                </div>
+
+                                <div className="edit-modal-grid">
+                                    <label className="edit-modal-field">
+                                        <span>Product name</span>
+                                        <input
+                                            required
+                                            name="product_name"
+                                            maxLength={160}
+                                            value={form.product_name}
+                                            onChange={updateForm}
+                                        />
+                                    </label>
+
+                                    <label className="edit-modal-field">
+                                        <span>Category</span>
+                                        <select
+                                            required
+                                            name="category_id"
+                                            value={form.category_id}
+                                            onChange={updateForm}
+                                        >
+                                            <option value="">Product category</option>
+                                            {categories.map((category) => (
+                                                <option key={category.id} value={String(category.id)}>
+                                                    {category.name}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </label>
+
+                                    <label className="edit-modal-field">
+                                        <span>Price per kg (₹)</span>
+                                        <input
+                                            required
+                                            name="price_per_kg"
+                                            type="number"
+                                            min="0"
+                                            step="0.01"
+                                            value={form.price_per_kg}
+                                            onChange={updateForm}
+                                        />
+                                    </label>
+
+                                    <label className="edit-modal-field">
+                                        <span>Available quantity (kg)</span>
+                                        <input
+                                            required
+                                            name="available_quantity_kg"
+                                            type="number"
+                                            min="0"
+                                            step="0.001"
+                                            value={form.available_quantity_kg}
+                                            onChange={updateForm}
+                                        />
+                                    </label>
+
+                                    <label className="edit-modal-field edit-modal-field-wide">
+                                        <span>Description</span>
+                                        <textarea
+                                            name="description"
+                                            maxLength={2000}
+                                            value={form.description || ""}
+                                            onChange={updateForm}
+                                        />
+                                    </label>
+                                </div>
+
+                                <label className="edit-modal-available">
+                                    <input
+                                        name="is_available"
+                                        type="checkbox"
+                                        checked={form.is_available}
+                                        onChange={updateForm}
+                                    />
+                                    Available to customers
+                                </label>
+
+                                <div className="edit-modal-actions">
+                                    <button
+                                        type="submit"
+                                        className="primary-btn"
+                                        disabled={saving}
+                                    >
+                                        {saving ? "Updating…" : "Update Product"}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className="cancel-btn"
+                                        onClick={cancelEdit}
+                                        disabled={saving}
+                                    >
+                                        Cancel
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                )}
+
+                <FarmerFooter />
             </main>
         </div>
     </div>

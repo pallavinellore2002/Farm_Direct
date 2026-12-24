@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import Footer from "../components/Footer";
+import CustomerFooter from "../components/CustomerFooter";
 import "./OrderConfirmation.css";
 
 function OrderConfirmation() {
@@ -19,7 +19,7 @@ function OrderConfirmation() {
                         </Link>
                     </div>
                 </div>
-                <Footer />
+                <CustomerFooter />
             </div>
         );
     }
@@ -104,7 +104,7 @@ function OrderConfirmation() {
                     </div>
                 </div>
             </div>
-            <Footer />
+            <CustomerFooter />
         </div>
     );
 }

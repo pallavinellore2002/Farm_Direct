@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import QuantitySelector from "../components/QuantitySelector";
-import Footer from "../components/Footer";
+import CustomerFooter from "../components/CustomerFooter";
 import "./Cart.css";
 
 function Cart() {
@@ -101,7 +101,7 @@ function Cart() {
                     </>
                 )}
             </div>
-            <Footer />
+            <CustomerFooter />
         </div>
     );
 }

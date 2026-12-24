@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import { api } from "../services/api";
 import CustomerNavbar from "../components/CustomerNavbar";
-import Footer from "../components/Footer";
+import CustomerFooter from "../components/CustomerFooter";
 import "./Checkout.css";
 
 function Checkout() {
@@ -82,7 +82,7 @@ function Checkout() {
                         <Link to="/customer/dashboard">Explore Products</Link>
                     </div>
                 </div>
-                <Footer />
+                <CustomerFooter />
             </div>
         );
     }
@@ -149,7 +149,7 @@ function Checkout() {
                     </aside>
                 </form>
             </div>
-            <Footer />
+            <CustomerFooter />
         </div>
     );
 }

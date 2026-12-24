@@ -18,7 +18,13 @@ import Checkout from "./pages/Checkout";
 import OrderConfirmation from "./pages/OrderConfirmation";
 import FarmerDashboard from "./pages/FarmerDashboard";
 import CustomerOrders from "./pages/CustomerOrders";
+import Help from "./pages/Help";
+import FarmerGuidelines from "./pages/FarmerGuidelines";
+import Contact from "./pages/Contact";
+import About from "./pages/About";
+import HowItWorks from "./pages/HowItWorks";
 import ProtectedRoute from "./components/ProtectedRoute";
+import ScrollToTop from "./components/ScrollToTop";
 function App() {
 
     return (
@@ -26,6 +32,8 @@ function App() {
             <CartProvider>
 
             <BrowserRouter>
+
+                <ScrollToTop />
 
                 <Routes>
 
@@ -73,6 +81,12 @@ function App() {
                     />
                     <Route path="/customer/dashboard" element={<ProtectedRoute role="CUSTOMER"><Products /></ProtectedRoute>} />
                     <Route path="/customer/orders" element={<ProtectedRoute role="CUSTOMER"><CustomerOrders /></ProtectedRoute>} />
+                    <Route path="/help" element={<Help />} />
+                    <Route path="/help-faq" element={<Help />} />
+                    <Route path="/farmer-guidelines" element={<FarmerGuidelines />} />
+                    <Route path="/contact" element={<Contact />} />
+                    <Route path="/about" element={<About />} />
+                    <Route path="/how-it-works" element={<HowItWorks />} />
                     <Route path="/farmer/dashboard" element={<ProtectedRoute role="FARMER"><FarmerDashboard /></ProtectedRoute>} />
                     <Route path="/farmer/products" element={<ProtectedRoute role="FARMER"><FarmerDashboard /></ProtectedRoute>} />
                     <Route path="/farmer/add-product" element={<ProtectedRoute role="FARMER"><FarmerDashboard /></ProtectedRoute>} />

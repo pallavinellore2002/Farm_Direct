@@ -12,6 +12,7 @@ from app.models.order_delivery_detail import OrderDeliveryDetail
 from app.models.order_item import OrderItem
 from app.models.product import Product
 from app.schemas.checkout import CheckoutRequest
+from app.schemas.order_item import OrderItemPriceDecision
 
 router = APIRouter(prefix="/customer", tags=["Customer orders"])
 
@@ -54,7 +55,47 @@ def checkout(request: CheckoutRequest, current_user: CurrentCustomer, db: Sessio
 @router.get("/orders")
 def customer_orders(current_user: CurrentCustomer, db: Session = Depends(get_db)):
     orders = db.scalars(select(Order).where(Order.customer_id == current_user.id).order_by(Order.created_at.desc())).all()
-    return [{"id": order.id, "status": order.status, "farmer_profile_id": order.farmer_profile_id, "created_at": order.created_at, "items": [{"id": item.id, "product_name": item.product_name_snapshot, "quantity_kg": float(item.quantity_kg), "quoted_unit_price": float(item.quoted_unit_price), "status": item.status} for item in db.scalars(select(OrderItem).where(OrderItem.order_id == order.id)).all()]} for order in orders]
+    return [{"id": order.id, "status": order.status, "farmer_profile_id": order.farmer_profile_id, "created_at": order.created_at, "items": [{"id": item.id, "product_name": item.product_name_snapshot, "quantity_kg": float(item.quantity_kg), "quoted_unit_price": float(item.quoted_unit_price), "proposed_unit_price": float(item.proposed_unit_price) if item.proposed_unit_price is not None else None, "final_unit_price": float(item.final_unit_price) if item.final_unit_price is not None else None, "line_total": float(item.line_total) if item.line_total is not None else None, "status": item.status} for item in db.scalars(select(OrderItem).where(OrderItem.order_id == order.id)).all()]} for order in orders]
+
+
+@router.post("/orders/{order_id}/items/{item_id}/confirm-price")
+def confirm_item_price(order_id: int, item_id: int, payload: OrderItemPriceDecision, current_user: CurrentCustomer, db: Session = Depends(get_db)):
+    order = db.scalar(select(Order).where(Order.id == order_id, Order.customer_id == current_user.id).with_for_update())
+    if order is None: raise HTTPException(status_code=404, detail="Order not found")
+    item = db.scalar(select(OrderItem).where(OrderItem.id == item_id, OrderItem.order_id == order.id).with_for_update())
+    if item is None: raise HTTPException(status_code=404, detail="Order item not found")
+    if item.status != "AWAITING_PRICE_CONFIRMATION": raise HTTPException(status_code=409, detail="Item is not awaiting price confirmation")
+    if payload.accepted:
+        item.final_unit_price = item.proposed_unit_price
+        item.line_total = item.quantity_kg * item.final_unit_price
+        item.status = "PRICE_CONFIRMED"
+    else:
+        item.status = "CANCELLED"
+    db.flush()
+    order = _refresh_order_status(db, order)
+    db.commit(); db.refresh(order); db.refresh(item)
+    return {"id": item.id, "item_status": item.status, "order_status": order.status}
+
+
+def _refresh_order_status(db: Session, order: Order) -> Order:
+    """Derive the order-level status from the current item states.
+
+    - If any item still awaits customer price confirmation, keep the order
+      awaiting customer confirmation.
+    - If only PENDING/PRICE_CONFIRMED items remain (none awaiting confirmation),
+      return to PENDING_FARMER_REVIEW so the farmer can accept.
+    - If nothing eligible remains, mark CANCELLED.
+    """
+    items = db.scalars(select(OrderItem).where(OrderItem.order_id == order.id)).all()
+    if any(item.status == "AWAITING_PRICE_CONFIRMATION" for item in items):
+        order.status = "AWAITING_CUSTOMER_CONFIRMATION"
+        return order
+    eligible = any(item.status in ("PENDING", "PRICE_CONFIRMED") for item in items)
+    if eligible:
+        order.status = "PENDING_FARMER_REVIEW"
+    else:
+        order.status = "CANCELLED"
+    return order
 
 
 @router.post("/orders/{order_id}/items/{item_id}/cancel")
@@ -64,7 +105,6 @@ def cancel_pending_item(order_id: int, item_id: int, current_user: CurrentCustom
     if item is None: raise HTTPException(status_code=404, detail="Order item not found")
     if item.status != "PENDING": raise HTTPException(status_code=409, detail="Items cannot be cancelled after farmer acceptance or decision")
     item.status = "CANCELLED"
-    active_item = db.scalar(select(OrderItem.id).where(OrderItem.order_id == order.id, OrderItem.status == "PENDING").limit(1))
-    if active_item is None: order.status = "CANCELLED"
-    db.commit()
-    return {"id": item.id, "status": item.status}
+    order = _refresh_order_status(db, order)
+    db.commit(); db.refresh(order)
+    return {"id": item.id, "status": item.status, "order_status": order.status}

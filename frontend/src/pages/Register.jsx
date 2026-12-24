@@ -6,7 +6,9 @@ import "./Register.css";
 function Register() {
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const initialRole = searchParams.get("role") === "FARMER" ? "FARMER" : "";
+    const roleParam = searchParams.get("role");
+    const initialRole =
+        roleParam === "FARMER" || roleParam === "CUSTOMER" ? roleParam : "";
     const [formData, setFormData] = useState({
         name: "",
         email: "",

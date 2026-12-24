@@ -1,0 +1,508 @@
+/* ===== Shared Information Pages (Help, Farmer Guidelines, Contact) ===== */
+.info-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-color);
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text-primary);
+}
+
+.info-navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 6%;
+    background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1px solid var(--border-color);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(12px);
+}
+
+[data-theme="dark"] .info-navbar {
+    background: rgba(15, 23, 42, 0.96);
+    border-bottom-color: #334155;
+}
+
+.info-navbar .logo-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.info-navbar .logo {
+    font-size: 22px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary-green), var(--accent-green));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+}
+
+.info-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.info-nav-links a {
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.info-nav-links a:hover {
+    color: var(--primary-green);
+}
+
+.info-nav-links .register-btn {
+    background: linear-gradient(135deg, var(--primary-green), var(--primary-green-hover));
+    color: #ffffff !important;
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+[data-theme="dark"] .info-nav-links .register-btn {
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    color: #0f172a !important;
+}
+
+.info-content {
+    flex: 1;
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 40px 6% 56px;
+}
+
+.info-hero {
+    margin-bottom: 32px;
+}
+
+.info-hero h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0 0 10px;
+    letter-spacing: -0.5px;
+}
+
+.info-hero p {
+    color: var(--text-secondary);
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 720px;
+}
+
+.info-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    box-shadow: var(--shadow-sm);
+}
+
+.info-section + .info-section {
+    margin-top: 28px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border-color);
+}
+
+.info-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0 0 14px;
+}
+
+.info-section h2 .section-icon {
+    color: var(--primary-green);
+    flex-shrink: 0;
+}
+
+.info-section p,
+.info-section li {
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.info-section p {
+    margin: 0 0 12px;
+}
+
+.info-section ul {
+    margin: 0 0 12px;
+    padding-left: 22px;
+}
+
+.info-section li + li {
+    margin-top: 6px;
+}
+
+.info-section strong {
+    color: var(--text-primary);
+}
+
+.info-callout {
+    margin-top: 14px;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    background: var(--primary-green-light);
+    border: 1px solid var(--primary-green);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ===== Accordion ===== */
+.accordion {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.accordion-item {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    transition: var(--transition);
+}
+
+.accordion-item.is-open {
+    border-color: var(--primary-green);
+    box-shadow: var(--shadow-sm);
+}
+
+.accordion-question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 18px 22px;
+    background: none;
+    border: none;
+    text-align: left;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.accordion-question:hover {
+    background: var(--primary-green-light);
+}
+
+.accordion-question:focus-visible {
+    outline: 2px solid var(--primary-green);
+    outline-offset: -2px;
+}
+
+.accordion-icon {
+    color: var(--primary-green);
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 0.2s ease;
+    flex-shrink: 0;
+}
+
+.accordion-item.is-open .accordion-icon {
+    transform: rotate(45deg);
+}
+
+.accordion-answer {
+    padding: 0 22px 20px;
+    color: var(--text-secondary);
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+.accordion-answer p {
+    margin: 0 0 10px;
+}
+
+.accordion-answer p:last-child {
+    margin-bottom: 0;
+}
+
+.accordion-answer ul {
+    margin: 0 0 10px;
+    padding-left: 22px;
+}
+
+.accordion-answer li + li {
+    margin-top: 6px;
+}
+
+.accordion-answer strong {
+    color: var(--text-primary);
+}
+
+/* ===== How It Works steps ===== */
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.step-card {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-color);
+    transition: var(--transition);
+}
+
+.step-card:hover {
+    border-color: var(--primary-green);
+    box-shadow: var(--shadow-sm);
+}
+
+.step-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: var(--radius-full);
+    background: linear-gradient(135deg, var(--primary-green), var(--accent-green));
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.step-icon-wrap {
+    display: inline-flex;
+    color: var(--primary-green);
+    flex-shrink: 0;
+}
+
+.step-icon {
+    width: 20px;
+    height: 20px;
+}
+
+.step-content p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.cta-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+}
+
+@media (max-width: 768px) {
+    .steps-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .cta-row {
+        flex-direction: column;
+    }
+
+    .cta-row .primary-btn,
+    .cta-row .cancel-btn {
+        width: 100%;
+    }
+}
+
+/* ===== Contact form ===== */
+.contact-layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 32px;
+    align-items: start;
+}
+
+.contact-form .info-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 18px 0 8px;
+}
+
+.contact-form .info-label:first-of-type {
+    margin-top: 0;
+}
+
+.contact-form .info-input,
+.contact-form .info-textarea,
+.contact-form .info-select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    background: var(--card-bg);
+    color: var(--text-primary);
+    font-size: 15px;
+    font-family: inherit;
+    transition: var(--transition);
+}
+
+.contact-form .info-input:focus,
+.contact-form .info-textarea:focus,
+.contact-form .info-select:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(40, 122, 54, 0.15);
+}
+
+.contact-form .info-input.invalid,
+.contact-form .info-textarea.invalid {
+    border-color: var(--error);
+}
+
+.contact-form .info-textarea {
+    min-height: 140px;
+    resize: vertical;
+}
+
+.contact-form .field-error {
+    color: var(--error);
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+.contact-form .form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.form-message {
+    margin-top: 16px;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.form-message.success {
+    background: var(--success-bg);
+    color: var(--success);
+    border: 1px solid var(--success);
+}
+
+.form-message.error {
+    background: var(--error-bg);
+    color: var(--error);
+    border: 1px solid var(--error);
+}
+
+.form-message.info {
+    background: var(--primary-green-light);
+    color: var(--text-primary);
+    border: 1px solid var(--primary-green);
+}
+
+.contact-info-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+.contact-info-card h2 {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0 0 14px;
+}
+
+.contact-info-card p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 10px;
+}
+
+.contact-info-card .placeholder-note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.contact-info-card a {
+    color: var(--primary-green);
+    font-weight: 600;
+}
+
+@media (max-width: 900px) {
+    .contact-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .info-navbar {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 12px 5%;
+    }
+
+    .info-content {
+        padding: 24px 5% 40px;
+    }
+
+    .info-hero h1 {
+        font-size: 24px;
+    }
+
+    .info-card {
+        padding: 20px;
+    }
+
+    .accordion-question {
+        padding: 16px 18px;
+        font-size: 15px;
+    }
+
+    .accordion-answer {
+        padding: 0 18px 18px;
+    }
+
+    .contact-form .form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .contact-form .form-actions .primary-btn,
+    .contact-form .form-actions .cancel-btn {
+        width: 100%;
+    }
+}

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { api } from "../services/api";
 import CustomerNavbar from "../components/CustomerNavbar";
 import OrderCard from "../components/OrderCard";
-import Footer from "../components/Footer";
+import CustomerFooter from "../components/CustomerFooter";
 import "./CustomerOrders.css";
 
 function CustomerOrders() {
@@ -57,7 +57,7 @@ function CustomerOrders() {
                 )}
             </div>
 
-            <Footer />
+            <CustomerFooter />
         </div>
     );
 }

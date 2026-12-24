@@ -28,10 +28,11 @@ class OrderItemCreate(BaseModel):
 
 class OrderItemPriceProposal(BaseModel):
     proposed_unit_price: Decimal = Field(
-        ge=0,
+        gt=0,
         max_digits=10,
         decimal_places=2
     )
+    reason: str | None = Field(default=None, max_length=500)
 
 
 class OrderItemPriceDecision(BaseModel):

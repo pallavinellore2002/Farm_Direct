@@ -9,6 +9,29 @@ from urllib.parse import urlencode
 from app.core.config import settings
 
 
+# Send an already-built EmailMessage through the configured SMTP server.
+# Single shared SMTP implementation used by all outgoing mail.
+def _send_email_message(message: EmailMessage) -> None:
+    if not settings.smtp_username:
+        raise RuntimeError("SMTP username is not configured")
+    if not settings.smtp_password:
+        raise RuntimeError("SMTP password is not configured")
+
+    sender_email = settings.smtp_from_email or settings.smtp_username
+    context = ssl.create_default_context()
+
+    with smtplib.SMTP(
+        settings.smtp_host,
+        settings.smtp_port,
+        timeout=20
+    ) as server:
+        server.ehlo()
+        server.starttls(context=context)
+        server.ehlo()
+        server.login(settings.smtp_username, settings.smtp_password)
+        server.send_message(message, from_addr=sender_email)
+
+
 # Create the email verification message
 def build_verification_email(
     to_email: str,
@@ -102,7 +125,7 @@ FarmDirect Team
     return message
 
 
-# Send the verification email through SMTP
+# Send the verification email through SMTP (reuses the shared SMTP sender)
 def send_verification_email(
     to_email: str,
     verification_token: str
@@ -113,30 +136,68 @@ def send_verification_email(
         verification_token
     )
 
+    _send_email_message(message)
+
+
+# Create the contact-support message
+def build_contact_email(
+    name: str,
+    email: str,
+    subject: str,
+    message: str
+) -> EmailMessage:
+    if not settings.smtp_username:
+        raise RuntimeError("SMTP username is not configured")
+    if not settings.smtp_password:
+        raise RuntimeError("SMTP password is not configured")
+
     sender_email = settings.smtp_from_email or settings.smtp_username
 
-    # Establish a secure SMTP connection
-    context = ssl.create_default_context()
+    contact_message = EmailMessage()
+    contact_message["Subject"] = f"FarmDirect support: {subject}"
+    contact_message["From"] = formataddr((settings.smtp_from_name, sender_email))
+    contact_message["To"] = settings.smtp_from_email or sender_email
+    contact_message["Reply-To"] = email
 
-    with smtplib.SMTP(
-        settings.smtp_host,
-        settings.smtp_port,
-        timeout=20
-    ) as server:
+    contact_message.set_content(
+        f"""
+Hello FarmDirect Support,
 
-        server.ehlo()
+You have received a new contact message from a visitor.
 
-        server.starttls(context=context)
+Name: {name}
+Email: {email}
+Subject: {subject}
 
-        server.ehlo()
+Message:
+{message}
+"""
+    )
 
-        server.login(
-            settings.smtp_username,
-            settings.smtp_password
-        )
+    html_content = f"""
+    <html>
+        <body>
+            <h2>New FarmDirect support message</h2>
+            <p><strong>Name:</strong> {name}</p>
+            <p><strong>Email:</strong> {email}</p>
+            <p><strong>Subject:</strong> {subject}</p>
+            <p><strong>Message:</strong></p>
+            <p>{message}</p>
+        </body>
+    </html>
+    """
 
-        server.send_message(
-            message,
-            from_addr=sender_email,
-            to_addrs=[to_email]
-        )
+    contact_message.add_alternative(html_content, subtype="html")
+
+    return contact_message
+
+
+# Send a contact-support email through SMTP (reuses the shared SMTP sender).
+def send_contact_email(
+    name: str,
+    email: str,
+    subject: str,
+    message: str
+) -> None:
+    contact_message = build_contact_email(name, email, subject, message)
+    _send_email_message(contact_message)

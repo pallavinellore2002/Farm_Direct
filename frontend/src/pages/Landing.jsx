@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import PublicNavbar from "../components/PublicNavbar";
+import Footer from "../components/Footer";
 import "./Home.css";
 
 export default function Landing() {
@@ -20,18 +21,7 @@ export default function Landing() {
 
     return (
         <div className="home-page">
-            <nav className="navbar">
-                <Link to="/" className="logo-link">
-                    <span className="leaf-icon" aria-hidden="true"></span>
-                    <span className="logo">FarmDirect</span>
-                </Link>
-                <div className="nav-links">
-                    <Link to="/" className="nav-link">Home</Link>
-                    <Link to="/about" className="nav-link">About</Link>
-                    <Link to="/login" className="nav-link">Login</Link>
-                    <Link to="/register" className="register-btn">Register</Link>
-                </div>
-            </nav>
+            <PublicNavbar />
 
             <section className="hero">
                 <div className="hero-content">
@@ -99,25 +89,7 @@ export default function Landing() {
                 </div>
             </section>
 
-            <footer className="footer">
-                <div className="footer-content">
-                    <div className="footer-brand">
-                        <span className="leaf-icon" aria-hidden="true"></span>
-                        <span>FarmDirect</span>
-                    </div>
-                    <p className="footer-text">
-                        Connecting farmers directly with customers. Fresh,
-                        local, high-quality agricultural products.
-                    </p>
-                </div>
-                <div className="footer-links">
-                    <Link to="/">Home</Link>
-                    <Link to="/about">About</Link>
-                    <Link to="/login">Login</Link>
-                    <Link to="/register">Register</Link>
-                </div>
-                <p className="footer-copyright">&copy; 2026 FarmDirect. Supporting Local Farmers.</p>
-            </footer>
+            <Footer />
         </div>
     );
 }

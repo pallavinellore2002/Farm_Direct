@@ -16,6 +16,7 @@ from app.models.order_delivery_detail import OrderDeliveryDetail
 from app.models.order_item import OrderItem
 from app.models.product import Product
 from app.models.product_image import ProductImage
+from app.schemas.order_item import OrderItemPriceProposal
 from app.schemas.product import ProductCreate, ProductUpdate
 
 router = APIRouter(prefix="/farmer", tags=["Farmer"])
@@ -181,8 +182,24 @@ def farmer_orders(current_user: CurrentFarmer, db: Session = Depends(get_db)):
     for order in orders:
         delivery = db.scalar(select(OrderDeliveryDetail).where(OrderDeliveryDetail.order_id == order.id))
         items = db.scalars(select(OrderItem).where(OrderItem.order_id == order.id)).all()
-        result.append({"id": order.id, "status": order.status, "customer_id": order.customer_id, "created_at": order.created_at, "delivery": delivery and {"customer_name": delivery.customer_name, "mobile_number": delivery.mobile_number, "delivery_address": delivery.delivery_address, "city": delivery.city, "state": delivery.state, "pin_code": delivery.pin_code, "instructions": delivery.instructions}, "items": [{"id": item.id, "product_name": item.product_name_snapshot, "quantity_kg": float(item.quantity_kg), "quoted_unit_price": float(item.quoted_unit_price), "status": item.status} for item in items]})
+        result.append({"id": order.id, "status": order.status, "customer_id": order.customer_id, "created_at": order.created_at, "delivery": delivery and {"customer_name": delivery.customer_name, "mobile_number": delivery.mobile_number, "delivery_address": delivery.delivery_address, "city": delivery.city, "state": delivery.state, "pin_code": delivery.pin_code, "instructions": delivery.instructions}, "items": [{"id": item.id, "product_name": item.product_name_snapshot, "quantity_kg": float(item.quantity_kg), "quoted_unit_price": float(item.quoted_unit_price), "proposed_unit_price": float(item.proposed_unit_price) if item.proposed_unit_price is not None else None, "final_unit_price": float(item.final_unit_price) if item.final_unit_price is not None else None, "line_total": float(item.line_total) if item.line_total is not None else None, "status": item.status} for item in items]})
     return result
+
+
+@router.post("/orders/{order_id}/items/{item_id}/propose-price")
+def propose_item_price(order_id: int, item_id: int, payload: OrderItemPriceProposal, current_user: CurrentFarmer, db: Session = Depends(get_db)):
+    profile = profile_for(current_user, db)
+    order = db.scalar(select(Order).where(Order.id == order_id, Order.farmer_profile_id == profile.id).with_for_update())
+    if order is None: raise HTTPException(status_code=404, detail="Order not found")
+    if order.status != "PENDING_FARMER_REVIEW": raise HTTPException(status_code=409, detail="Price can only be proposed while the order is awaiting farmer review")
+    item = db.scalar(select(OrderItem).where(OrderItem.id == item_id, OrderItem.order_id == order.id).with_for_update())
+    if item is None: raise HTTPException(status_code=404, detail="Order item not found")
+    if item.status != "PENDING": raise HTTPException(status_code=409, detail="Price can only be proposed on pending items")
+    item.proposed_unit_price = payload.proposed_unit_price
+    item.status = "AWAITING_PRICE_CONFIRMATION"
+    order.status = "AWAITING_CUSTOMER_CONFIRMATION"
+    db.commit(); db.refresh(item); db.refresh(order)
+    return {"id": item.id, "order_id": order.id, "proposed_unit_price": float(item.proposed_unit_price), "quoted_unit_price": float(item.quoted_unit_price), "item_status": item.status, "order_status": order.status}
 
 
 @router.post("/orders/{order_id}/accept")
@@ -191,16 +208,23 @@ def accept_order(order_id: int, current_user: CurrentFarmer, db: Session = Depen
     order = db.scalar(select(Order).where(Order.id == order_id, Order.farmer_profile_id == profile.id).with_for_update())
     if order is None: raise HTTPException(status_code=404, detail="Order not found")
     if order.status != "PENDING_FARMER_REVIEW": raise HTTPException(status_code=409, detail="Only pending orders can be accepted")
-    items = db.scalars(select(OrderItem).where(OrderItem.order_id == order.id, OrderItem.status == "PENDING").with_for_update()).all()
-    if not items: raise HTTPException(status_code=409, detail="Order has no pending items to accept")
+    awaiting = db.scalar(select(OrderItem.id).where(OrderItem.order_id == order.id, OrderItem.status == "AWAITING_PRICE_CONFIRMATION").limit(1))
+    if awaiting is not None: raise HTTPException(status_code=409, detail="Order has items awaiting customer price confirmation")
+    items = db.scalars(select(OrderItem).where(OrderItem.order_id == order.id, OrderItem.status.in_(["PENDING", "PRICE_CONFIRMED"])).with_for_update()).all()
+    if not items: raise HTTPException(status_code=409, detail="Order has no eligible items to accept")
     products = {item.product_id: db.scalar(select(Product).where(Product.id == item.product_id).with_for_update()) for item in items}
     for item in items:
-        if products[item.product_id] is None or not products[item.product_id].is_available or products[item.product_id].available_quantity_kg < item.quantity_kg:
+        product = products[item.product_id]
+        if product is None or not product.is_available or product.available_quantity_kg < item.quantity_kg:
             db.rollback(); raise HTTPException(status_code=409, detail=f"Insufficient stock for {item.product_name_snapshot}")
     for item in items:
-        product = products[item.product_id]; product.available_quantity_kg -= item.quantity_kg
-        item.status = "ACCEPTED"; item.final_unit_price = item.quoted_unit_price; item.line_total = item.quantity_kg * item.quoted_unit_price
-    order.status = "ACCEPTED"; db.commit()
+        product = products[item.product_id]
+        product.available_quantity_kg -= item.quantity_kg
+        unit_price = item.final_unit_price if item.status == "PRICE_CONFIRMED" else item.quoted_unit_price
+        item.final_unit_price = unit_price
+        item.line_total = item.quantity_kg * unit_price
+        item.status = "ACCEPTED"
+    order.status = "ACCEPTED"; db.commit(); db.refresh(order)
     return {"id": order.id, "status": order.status}
 
 
